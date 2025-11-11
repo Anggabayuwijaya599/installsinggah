@@ -30,10 +30,10 @@ clear;clear;clear
 
   # // Banner
 echo -e "${YELLOW}----------------------------------------------------------${NC}"
-echo -e "  Welcome To HOKAGE LEGEND vpn Tunneling ${YELLOW}(${NC}${green} Stable Edition ${NC}${YELLOW})${NC}"
+echo -e "  Welcome To VPN vpn Tunneling ${YELLOW}(${NC}${green} Stable Edition ${NC}${YELLOW})${NC}"
 echo -e " This Will Quick Setup VPN Server On Your Server"
-echo -e "  Auther : ${green}HOKAGE LEGEND VPN ${NC}${YELLOW}(${NC} ${green} HOKAGE vpn Tunneling ${NC}${YELLOW})${NC}"
-echo -e " ©HOKAGE LEGEND PREMIUM STORE${YELLOW}(${NC} 2025 ${YELLOW})${NC}"
+echo -e "  Auther : ${green}VPN VPN ${NC}${YELLOW}(${NC} ${green} HOKAGE vpn Tunneling ${NC}${YELLOW})${NC}"
+echo -e " ©VPN PREMIUM STORE${YELLOW}(${NC} 2025 ${YELLOW})${NC}"
 echo -e "${YELLOW}----------------------------------------------------------${NC}"
 echo ""
 sleep 2
@@ -93,9 +93,9 @@ clear
 #########################
 # USERNAME
 rm -f /usr/bin/user
-username=$(curl https://raw.githubusercontent.com/hokagelegend9999/ijin/refs/heads/main/force | grep $MYIP | awk '{print $2}')
+username=$(curl https://raw.githubusercontent.com/Anggabayuwijaya599/singgahvpn/refs/heads/main/force | grep $MYIP | awk '{print $2}')
 echo "$username" >/usr/bin/user
-expx=$(curl https://raw.githubusercontent.com/hokagelegend9999/ijin/refs/heads/main/force | grep $MYIP | awk '{print $3}')
+expx=$(curl https://raw.githubusercontent.com/Anggabayuwijaya599/singgahvpn/refs/heads/main/force | grep $MYIP | awk '{print $3}')
 echo "$expx" >/usr/bin/e
 # DETAIL ORDER
 username=$(cat /usr/bin/user)
@@ -119,7 +119,7 @@ mai="datediff "$Exp" "$DATE""
 Info="(${green}Active${NC})"
 Error="(${RED}ExpiRED${NC})"
 today=`date -d "0 days" +"%Y-%m-%d"`
-Exp1=$(curl https://raw.githubusercontent.com/hokagelegend9999/ijin/refs/heads/main/force | grep $MYIP | awk '{print $4}')
+Exp1=$(curl https://raw.githubusercontent.com/Anggabayuwijaya599/singgahvpn/refs/heads/main/izin | grep $MYIP | awk '{print $4}')
 if [[ $today < $Exp1 ]]; then
 sts="${Info}"
 else
@@ -128,7 +128,7 @@ fi
 echo -e "\e[32mloading...\e[0m"
 clear
 # REPO    
-    REPO="https://raw.githubusercontent.com/hokagelegend9999/force/refs/heads/main/"
+    REPO="https://raw.githubusercontent.com/Anggabayuwijaya599/singgahvpn/refs/heads/main/"
 
 ####
 start=$(date +%s)
@@ -1006,7 +1006,7 @@ EXPIRED=$(cat /usr/bin/e)
 
 MESSAGE="\`\`\`
 ❏━━━━━━━━━━━━━━━━━━━━━━━━━━❏
- 🤖 Hokage Store Project 🤖
+ 🤖 Singgah Store Project 🤖
 ❏━━━━━━━━━━━━━━━━━━━━━━━━━━❏
 ❖ Status      : Active
 ❖ SCRIPT      : FORCE
