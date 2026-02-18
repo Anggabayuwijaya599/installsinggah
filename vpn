@@ -937,8 +937,112 @@ print_install "Enable Service"
     print_success "Enable Service"
     clear
 }
+function install_zivpn() {
+    clear
+    print_install "Menginstall Zivpn UDP Module (Auto-Sync Edition)"
+    
+    # 1. Pastikan dependensi tersedia
+    apt-get install jq iptables iptables-persistent netfilter-persistent -y >/dev/null 2>&1
+    
+    # 2. Hentikan service jika sudah ada dan bersihkan file lama
+    systemctl stop zivpn.service >/dev/null 2>&1
+    mkdir -p /etc/zivpn
+    
+    # 3. Download Binary dan Config Dasar
+    echo -e "Downloading Zivpn Core..."
+    wget -q https://github.com/zahidbd2/udp-zivpn/releases/download/udp-zivpn_1.4.9/udp-zivpn-linux-amd64 -O /usr/local/bin/zivpn
+    chmod +x /usr/local/bin/zivpn
+    
+    # Membuat Config JSON Default (Port 5667)
+    cat > /etc/zivpn/config.json <<EOF
+{
+  "listen": ":5667",
+  "cert": "/etc/zivpn/zivpn.crt",
+  "key": "/etc/zivpn/zivpn.key",
+  "obfs": "zivpn",
+  "auth": {
+    "mode": "passwords",
+    "config": ["zi"]
+  }
+}
+EOF
+    chmod 644 /etc/zivpn/config.json
 
-# Fingsi Install Script
+    # 4. Generate Sertifikat SSL
+    echo "Generating cert files..."
+    openssl req -new -newkey rsa:4096 -days 365 -nodes -x509 -subj "/C=US/ST=California/L=Los Angeles/O=Example Corp/OU=IT Department/CN=zivpn" -keyout "/etc/zivpn/zivpn.key" -out "/etc/zivpn/zivpn.crt" >/dev/null 2>&1
+    
+    # Optimasi Buffer Jaringan
+    sysctl -w net.core.rmem_max=16777216 >/dev/null 2>&1
+    sysctl -w net.core.wmem_max=16777216 >/dev/null 2>&1
+
+    # 5. MEMBUAT SCRIPT AUTO-SYNC (Anti-Error Jam 12 Malam)
+    echo -e "Setup Auto-Sync User..."
+    cat > /usr/local/bin/zivpn-sync << 'EOF'
+#!/bin/bash
+CONFIG_FILE="/etc/zivpn/config.json"
+if [ ! -f "$CONFIG_FILE" ]; then exit 0; fi
+
+while IFS=: read -r username _ uid _ _ _ _; do
+    if [[ "$uid" -ge 1000 && "$username" != "nobody" && "$username" != "zi" ]]; then
+        if ! jq -e --arg u "$username" '.auth.config | index($u)' "$CONFIG_FILE" >/dev/null 2>&1; then
+             jq --arg u "$username" '.auth.config += [$u]' "$CONFIG_FILE" > "${CONFIG_FILE}.tmp"
+             mv "${CONFIG_FILE}.tmp" "$CONFIG_FILE"
+        fi
+    fi
+done < /etc/passwd
+EOF
+    chmod +x /usr/local/bin/zivpn-sync
+
+    # 6. KONFIGURASI SYSTEMD (Anti-Bengong saat Reboot)
+    cat <<EOF > /etc/systemd/system/zivpn.service
+[Unit]
+Description=zivpn VPN Server
+Wants=network-online.target
+After=network.target network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/etc/zivpn
+ExecStartPre=/usr/local/bin/zivpn-sync
+ExecStart=/usr/local/bin/zivpn server -c /etc/zivpn/config.json
+Restart=always
+RestartSec=3
+Environment=ZIVPN_LOG_LEVEL=info
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_NET_RAW
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE CAP_NET_RAW
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+    # 7. ROUTING IPTABLES (Metode REDIRECT yang Paling Stabil)
+    echo -e "Setup Iptables Routing..."
+    # Bersihkan routing DNAT lama jika ada
+    iptables -t nat -D PREROUTING -i $(ip -4 route ls|grep default|grep -Po '(?<=dev )(\S+)'|head -1) -p udp --dport 6000:19999 -j DNAT --to-destination :5667 2>/dev/null
+    
+    # Pasang routing REDIRECT baru
+    iptables -t nat -A PREROUTING -p udp --dport 6000:19999 -j REDIRECT --to-ports 5667
+    iptables -I INPUT -p udp --dport 5667 -j ACCEPT
+    iptables -I INPUT -p udp -m multiport --dports 6000:19999 -j ACCEPT
+    
+    # Simpan permanen agar aman saat reboot
+    netfilter-persistent save >/dev/null 2>&1
+    iptables-save > /etc/iptables.up.rules
+
+    # 8. Start Service
+    systemctl daemon-reload
+    systemctl enable zivpn.service >/dev/null 2>&1
+    systemctl restart zivpn.service
+    
+    # Bersihkan file sampah
+    rm -f zi.* >/dev/null 2>&1
+    
+    print_success "Zivpn UDP (Auto-Sync & Anti-Reboot)"
+}
+# Fungsi Install Script
 function instal(){
 clear
     first_setup
