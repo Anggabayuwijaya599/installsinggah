@@ -947,7 +947,10 @@ function install_zivpn() {
     # 2. Hentikan service jika sudah ada dan bersihkan file lama
     systemctl stop zivpn.service >/dev/null 2>&1
     mkdir -p /etc/zivpn
-    
+    if [ ! -f "/etc/zivpn/user-db.json" ]; then
+        echo "{}" > /etc/zivpn/user-db.json
+        chmod 644 /etc/zivpn/user-db.json
+    fi
     # 3. Download Binary dan Config Dasar
     echo -e "Downloading Zivpn Core..."
     wget -q https://github.com/zahidbd2/udp-zivpn/releases/download/udp-zivpn_1.4.9/udp-zivpn-linux-amd64 -O /usr/local/bin/zivpn
@@ -1069,6 +1072,7 @@ clear
     ins_restart
     menu
     profile
+    install_zivpn
     enable_services
     restart_system
 }
